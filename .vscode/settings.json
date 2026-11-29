@@ -75,5 +75,6 @@
       }
     ],
     "C_Cpp.dimInactiveRegions": false,
-    "svn.ignoreMissingSvnWarning": true
+    "svn.ignoreMissingSvnWarning": true,
+    "cmake.sourceDirectory": "/home/ronny/workspace/Tasmota/tasmota"
   }
