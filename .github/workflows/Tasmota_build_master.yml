@@ -257,10 +257,18 @@ jobs:
         find ./temp -type f -exec cp -t ./release {} +
     - name: Display structure of downloaded files
       run: ls -R ./release/
+    - name: Determine release tag
+      id: release_tag
+      run: |
+        VERSION_HEX=$(sed -n 's/.*TASMOTA_VERSION = 0x\([0-9a-fA-F]*\).*/\1/p' ./tasmota/include/tasmota_version.h)
+        VERSION=$(printf '%d.%d.%d' $((16#$VERSION_HEX >> 24)) $((16#$VERSION_HEX >> 16 & 255)) $((16#$VERSION_HEX >> 8 & 255)))
+        PATCH=$((16#$VERSION_HEX & 255))
+        if [ "$PATCH" -ne 0 ]; then VERSION="${VERSION}.${PATCH}"; fi
+        echo "tag=v${VERSION}-$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
     - name: Release
       uses: jason2866/action-gh-release@v1.2
       with:
-        tag_name: ${{ github.run_number }}
+        tag_name: ${{ steps.release_tag.outputs.tag }}
         files: |
           ./release/tasmota*
       env:
